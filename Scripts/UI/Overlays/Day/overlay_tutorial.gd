@@ -157,21 +157,10 @@ const PLK := "[color=#7A4A1E]Pluck[/color]"
 const GOLD := "[color=#6B5A1E]gold[/color]"
 
 # ---- art reused from Sprites/ (swap the files to restyle the coach)
-## Pip sits in the same round portrait frame as the heroes on the Board.
-const PORTRAIT_MASK := preload("uid://buv1wa6etd3u3")  # Sprites/UI Textures/portrait_round_mask.png
-const PORTRAIT_FRAME := preload("uid://cscfv0x0mk446")  # Sprites/UI Textures/portrait_round_frame.png
 ## The pointer is the pixel arrow icon (it points left; it's turned to point up / down).
 const ARROW_ICON := preload("uid://c2nc04lk4jmw3")  # Sprites/Hall Icons/arrow_left.tres
-## Ground behind Pip inside the frame (a parchment tint).
-const PIP_GROUND := Color("#E9DEC4")
-## Pip's portrait, drawn on the same 2160 x 1620 canvas as the heroes' icons.
-const PIP_ART := preload("uid://bwklr4hux7gdg")  # Sprites/Pip.png
-## Where Pip's art sits on the round mask, as anchors (x = left, y = top,
-## z = right, w = bottom; 0 and 1 are the mask's edges). The art keeps its
-## aspect, centred in that box. Wider than a hero's framing (the Art node in
-## Scenes/Components/portrait.tscn: -0.8, -0.3, 1.8, 1.3), so Pip's ears, fez
-## and bow tie all fit inside the circle.
-const PIP_ART_ANCHORS := Vector4(-0.33, -0.1, 1.28, 1.11)
+## Pip's framed portrait (its art, framing and Demon Pip flicker are set there).
+const PIP_PORTRAIT_SCENE := preload("uid://blh0qtbqrv2gm")  # Scenes/Components/pip_portrait.tscn
 
 ## The main hall script (untyped: hall_main preloads this file).
 var hall: Control
@@ -225,7 +214,7 @@ var _ring: Panel
 var _pointer: Pointer
 var _bubble: PanelContainer
 ## Pip's framed portrait (tap it to move Pip or open the chip).
-var _face: Control
+var _face: PipPortrait
 var _counter: Label
 var _text: RichTextLabel
 var _do_label: Label
@@ -352,6 +341,8 @@ func _reset_step() -> void:
 	_shown_full = false
 	_dock_settled = false
 	_lock_timer = 0.0
+	# Demon Pip may only flicker after about a minute on one step
+	_face.reset_idle()
 
 
 func _finish() -> void:
@@ -744,7 +735,7 @@ func _build() -> void:
 	face_col.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	face_col.add_theme_constant_override("separation", 2)
 	row.add_child(face_col)
-	_face = _build_portrait()
+	_face = PIP_PORTRAIT_SCENE.instantiate()
 	_face.gui_input.connect(_on_face_input)
 	face_col.add_child(_face)
 	_hint = Label.new()
@@ -835,47 +826,6 @@ func _build() -> void:
 	_skip_button.add_theme_color_override("font_color", HallStyle.TEXT_SOFT)
 	_skip_button.pressed.connect(skip_tutorial)
 	foot.add_child(_skip_button)
-
-
-## Pip's portrait: Pip's art (PIP_ART) on the round portrait mask (parchment
-## ground; its shape clips the art through HallStyle.mask_to) and the round
-## portrait frame on top, the same mask and frame as the heroes' portraits.
-func _build_portrait() -> Control:
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(84, 84)
-	holder.mouse_filter = Control.MOUSE_FILTER_STOP
-	holder.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var mask := TextureRect.new()
-	mask.texture = PORTRAIT_MASK
-	mask.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	HallStyle.tint_art(mask, PIP_GROUND)
-	holder.add_child(mask)
-	var pip := TextureRect.new()
-	pip.texture = PIP_ART
-	pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# the art's box is bigger than the mask (PIP_ART_ANCHORS), like a hero's
-	pip.set_anchor(SIDE_LEFT, PIP_ART_ANCHORS.x)
-	pip.set_anchor(SIDE_TOP, PIP_ART_ANCHORS.y)
-	pip.set_anchor(SIDE_RIGHT, PIP_ART_ANCHORS.z)
-	pip.set_anchor(SIDE_BOTTOM, PIP_ART_ANCHORS.w)
-	mask.add_child(pip)
-	# clipped by the portrait mask shader, not clip_children (broken on iPhone
-	# Safari): the mask's rect in the art's own pixels, as in portrait.gd
-	var update_mask := func() -> void:
-		HallStyle.mask_to(pip, PORTRAIT_MASK, Rect2(-pip.position, mask.size))
-	pip.resized.connect(update_mask)
-	update_mask.call()
-	var frame := TextureRect.new()
-	frame.texture = PORTRAIT_FRAME
-	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(frame)
-	return holder
 
 
 ## The pixel arrow icon (it points left in the art), turned to point down or

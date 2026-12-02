@@ -63,7 +63,8 @@ border width, open the matching `Themes/Styles/*.tres` and change its *Texture M
 | `box_on.png`, `box_off.png` | "Show busy" checkbox |
 | `tag_hole.png` | The string hole at the top of each shop price tag |
 | `Shop/shopBackground.png`, `Shop/shopkeeper.png` | Grizzle and the shop behind him. Unused since the Shop tab dropped the keeper |
-| `Pip.png` (in `Sprites/` itself) | Pip, the tutorial coach, in the round portrait frame on the coach's bubble. Same 2160 x 1620 canvas as the character icons; `PIP_ART_ANCHORS` in `overlay_tutorial.gd` sets how much of it the circle shows |
+| `Pip.png` (in `Sprites/` itself) | Pip, the tutorial coach, in the round portrait frame on the coach's bubble. A square canvas (781 x 781); the `Art Anchors` value on `Scenes/Components/pip_portrait.tscn` sets how much of it the circle shows |
+| `Demon Pip.png` (in `Sprites/` itself) | Demon Pip, who Pip briefly flickers into after about a minute on one tutorial step. A 2160 x 1620 canvas, framed by `Demon Art Anchors` on `pip_portrait.tscn` |
 
 ### Icons: `Hall Icons`
 

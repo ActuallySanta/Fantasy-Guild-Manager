@@ -161,6 +161,11 @@ or badge, are greyed, and do nothing (`OverlayTutorial.UNLOCK_DAY`):
 - The Guild tab (Day 10, `GuildUpgrades.UNLOCK_DAY`) and Items (Day 5,
   `ItemShop.UNLOCK_DAY`) are locked by day in every run, tutorial or not, and look the
   same while locked: blank, greyed, no badge.
+
+Pip's portrait is its own scene (`Scenes/Components/pip_portrait.tscn`). After about a
+minute on the same tutorial step (counting only while Pip is on screen), every few seconds
+there's a chance Pip flickers into Demon Pip for a moment, then back. A new step starts the
+minute again. The art, its framing and the flicker numbers are set on that scene.
 - Locks come from the day and the saved skip flag, so saves are unchanged.
 
 ## Final battle, credits and freeplay
