@@ -38,6 +38,7 @@ const TOPICS := [
 		["swords", "Training Yard", "A hero stays home and drills one stat overnight."],
 		["bed", "Hospital", "Hurt heroes heal faster in a bed. At max level it can revive one fallen hero per run."],
 		["shield", "Armory", "Bonus Power and Defense for every hero."],
+		["scroll", "Library", "Bonus Wisdom and Sleaziness for every hero."],
 		["person", "Barracks", "Room for more heroes."],
 		["cross", "Busy heroes", "Heroes training or in a bed can't go on quests."],
 	]},

@@ -30,6 +30,7 @@ const TEXT_ROLE := "the %s"
 const TEXT_INJURIES := "%s taken"
 const TEXT_NO_INJURIES := "No injuries yet"
 const TEXT_ARMORY_BONUS := " (+%d Armory)"
+const TEXT_LIBRARY_BONUS := " (+%d Library)"
 const TEXT_GEAR_BONUS := " (+%d gear)"
 const TEXT_PLUCK_BONUS := " (+%d Pluck)"
 const TEXT_EMPTY_SLOT := "Empty slot"
@@ -230,7 +231,9 @@ func _show_stats(character: GuildCharacter) -> void:
 		name_label.text = stat.name
 		value_label.text = str(HallStyle.quest_stat_value(character, stat_index) - HallStyle.stat_bonus(character, stat_index))
 		if armory_bonus > 0:
-			value_label.text += TEXT_ARMORY_BONUS % armory_bonus
+			# Power / Defense come from the Armory, Wisdom / Sleaziness from the Library
+			var is_library_stat := stat_index == GuildCharacter.StatType.WISDOM or stat_index == GuildCharacter.StatType.SLEAZINESS
+			value_label.text += (TEXT_LIBRARY_BONUS if is_library_stat else TEXT_ARMORY_BONUS) % armory_bonus
 		if gear_bonus > 0:
 			value_label.text += TEXT_GEAR_BONUS % gear_bonus
 		if pluck_bonus > 0:
