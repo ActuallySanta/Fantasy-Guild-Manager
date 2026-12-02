@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://jk0hm03ob1vh"]
+
+[ext_resource type="Script" uid="uid://hlnaqjydmumfm" path="res://tools/tests/pip_flicker_test.gd" id="1_flicker"]
+
+[node name="pip_flicker_test" type="Node"]
+script = ExtResource("1_flicker")
