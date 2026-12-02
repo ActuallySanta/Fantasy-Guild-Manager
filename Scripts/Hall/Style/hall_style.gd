@@ -177,7 +177,7 @@ const ODDS_NO_PARTY := {"min": -1, "word": "No party yet", "text_color": TEXT_SO
 ## GuildUpgrades.Building -> short tag shown on the building's seal.
 const BUILDING_TAGS := {0: "OFF", 1: "TRN", 2: "HSP", 3: "ARM", 4: "BRK"}
 ## GuildUpgrades.Building -> icon (an ICON_FILES name) drawn on its plan.
-const BUILDING_ICONS := {0: "quill", 1: "target", 2: "cross", 3: "swords", 4: "bed"}
+const BUILDING_ICONS := {0: "quill", 1: "target", 2: "cross", 3: "swords", 4: "bed", 5: "scroll"}
 
 # ---- items
 
@@ -390,7 +390,7 @@ static func quest_stat_value(character: GuildCharacter, stat_index: int) -> int:
 	return character.get_quest_stat(stat_index)
 
 
-## Everything added on top of a character's own stat: Armory + gear + Pluck bonus.
+## Everything added on top of a character's own stat: Armory/Library + gear + Pluck bonus.
 ## quest_stat_value - stat_bonus is the stat before any bonus.
 static func stat_bonus(character: GuildCharacter, stat_index: int) -> int:
 	if stat_index == PLUCK_INDEX:

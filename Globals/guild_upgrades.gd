@@ -2,6 +2,7 @@
 ## the gold / standing wallet, and applies upgrade effects to
 ## the rest of the game:
 ##   - Armory   -> adds STRENGTH / DEFENSE to every hero in CharacterContainer
+##   - Library  -> adds WISDOM / SLEAZINESS to every hero (the Armory's twin)
 ##   - Barracks -> sets CharacterContainer.max_characters
 ##   - Training Yard -> heroes in a training slot gain a stat each night
 ##   - Hospital -> injuries heal over the nights, faster for patients
@@ -13,12 +14,14 @@ signal resources_changed
 ## Someone started / stopped training, was admitted / discharged, or the night ran.
 signal home_changed
 
-enum Building { OFFICE, TRAINING_YARD, HOSPITAL, ARMORY, BARRACKS }
+## New buildings go on the end: saves and BUILDING_ICONS key on these numbers.
+enum Building { OFFICE, TRAINING_YARD, HOSPITAL, ARMORY, BARRACKS, LIBRARY }
 
 enum UpgradeStatus { READY, STANDING_TOO_LOW, NOT_ENOUGH_GOLD, MAX_LEVEL, NOT_IMPLEMENTED }
 
 const MAX_LEVEL := 5
 const ARMORY_META := "armory_bonus_applied"
+const LIBRARY_META := "library_bonus_applied"
 
 ## Display info for each building. "implemented" = its effect actually does
 ## something in the game yet.
@@ -28,6 +31,7 @@ const BUILDING_INFO := {
 	Building.HOSPITAL: { "name": "Hospital", "implemented": true, "color": Color(0.94, 0.60, 0.24) },
 	Building.ARMORY: { "name": "Armory", "implemented": true, "color": Color(0.31, 0.59, 0.85) },
 	Building.BARRACKS: { "name": "Barracks", "implemented": true, "color": Color(0.44, 0.75, 0.29) },
+	Building.LIBRARY: { "name": "Library", "implemented": true, "color": Color(0.58, 0.44, 0.78) },
 }
 
 # ---- Level tables (index 0 = level 1) — from the Guild Upgrade design doc ----
@@ -42,6 +46,8 @@ const HOSPITAL_STAGES_PER_NIGHT := [1, 1, 2, 2, 2]
 ## x = STRENGTH (ATK) bonus, y = DEFENSE bonus
 const ARMORY_BONUS := [Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 3)]
 const BARRACKS_MAX_HEROES := [4, 6, 8, 10, 12]
+## x = WISDOM bonus, y = SLEAZINESS bonus (same curve as the Armory)
+const LIBRARY_BONUS := [Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2), Vector2i(3, 2), Vector2i(3, 3)]
 
 # ---- Pacing: when buildings open and what they cost ----
 ## The day the Guild tab (building upgrades, Training Yard, Hospital) opens:
@@ -200,11 +206,18 @@ func get_effect_text(building: int, level: int) -> String:
 			return "Every hero: Power +%d, Defense +%d" % [bonus.x, bonus.y]
 		Building.BARRACKS:
 			return "Room for %d heroes" % BARRACKS_MAX_HEROES[i]
+		Building.LIBRARY:
+			var bonus: Vector2i = LIBRARY_BONUS[i]
+			return "Every hero: Wisdom +%d, Sleaziness +%d" % [bonus.x, bonus.y]
 	return ""
 
 
 func get_armory_bonus() -> Vector2i:
 	return ARMORY_BONUS[get_level(Building.ARMORY) - 1]
+
+
+func get_library_bonus() -> Vector2i:
+	return LIBRARY_BONUS[get_level(Building.LIBRARY) - 1]
 
 
 func get_max_heroes() -> int:
@@ -227,7 +240,7 @@ func try_upgrade(building: int) -> bool:
 
 
 ## Debug tools (HallDebug.max_buildings): every implemented building jumps to
-## MAX_LEVEL for free, and its effects (Barracks beds, Armory gear) apply now.
+## MAX_LEVEL for free, and its effects (Barracks beds, Armory / Library bonuses) apply now.
 func max_all_buildings() -> void:
 	for building in Building.values():
 		if is_implemented(building):
@@ -252,8 +265,8 @@ func reduce_standing(amount: int) -> void:
 	resources_changed.emit()
 
 
-## Back to a fresh guild (all level 1, starting wallet). Armory bonus is
-## removed from heroes again by the re-sync.
+## Back to a fresh guild (all level 1, starting wallet). Armory and Library
+## bonuses are removed from heroes again by the re-sync.
 func reset() -> void:
 	for b in Building.values():
 		levels[b] = 1
@@ -493,29 +506,46 @@ func _apply_effects() -> void:
 	sync_characters()
 
 
-## Makes every hero's stats include exactly the current Armory bonus. The amount
-## already given is stored as metadata on the character, so this is safe to
-## call any number of times.
+## Makes every hero's stats include exactly the current Armory and Library
+## bonuses. The amount already given is stored as metadata on the character,
+## so this is safe to call any number of times.
 func sync_characters() -> void:
-	var bonus := get_armory_bonus()
+	var armory := get_armory_bonus()
+	var library := get_library_bonus()
 	for character in CharacterContainer.active_characters:
 		if character == null:
 			continue
-		var applied: Vector2i = character.get_meta(ARMORY_META, Vector2i.ZERO)
-		var delta := bonus - applied
-		if delta == Vector2i.ZERO:
-			continue
-		character.stats[GuildCharacter.StatType.STRENGTH] += delta.x
-		character.stats[GuildCharacter.StatType.DEFENSE] += delta.y
-		character.set_meta(ARMORY_META, bonus)
+		_sync_bonus(character, ARMORY_META, armory,
+				GuildCharacter.StatType.STRENGTH, GuildCharacter.StatType.DEFENSE)
+		_sync_bonus(character, LIBRARY_META, library,
+				GuildCharacter.StatType.WISDOM, GuildCharacter.StatType.SLEAZINESS)
 
 
-## How much of a hero's stat comes from upgrades (currently just the Armory).
+## Tops one building's two-stat bonus on a hero up (or down) to `bonus`:
+## x goes to stat_x, y to stat_y. What's been given is kept in `meta`.
+func _sync_bonus(character: GuildCharacter, meta: String, bonus: Vector2i,
+		stat_x: GuildCharacter.StatType, stat_y: GuildCharacter.StatType) -> void:
+	var applied: Vector2i = character.get_meta(meta, Vector2i.ZERO)
+	var delta := bonus - applied
+	if delta == Vector2i.ZERO:
+		return
+	character.stats[stat_x] += delta.x
+	character.stats[stat_y] += delta.y
+	character.set_meta(meta, bonus)
+
+
+## How much of a hero's stat comes from upgrades: the Armory (Power, Defense)
+## or the Library (Wisdom, Sleaziness).
 func get_stat_bonus(character: GuildCharacter, stat: GuildCharacter.StatType) -> int:
-	var applied: Vector2i = character.get_meta(ARMORY_META, Vector2i.ZERO)
+	var armory: Vector2i = character.get_meta(ARMORY_META, Vector2i.ZERO)
+	var library: Vector2i = character.get_meta(LIBRARY_META, Vector2i.ZERO)
 	match stat:
 		GuildCharacter.StatType.STRENGTH:
-			return applied.x
+			return armory.x
 		GuildCharacter.StatType.DEFENSE:
-			return applied.y
+			return armory.y
+		GuildCharacter.StatType.WISDOM:
+			return library.x
+		GuildCharacter.StatType.SLEAZINESS:
+			return library.y
 	return 0
