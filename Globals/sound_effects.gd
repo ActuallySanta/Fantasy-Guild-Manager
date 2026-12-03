@@ -83,7 +83,7 @@ const SOUNDS := {
 	&"hero_died": {"volume_db": 0.0, "pitch_jitter": 0.0},
 	&"item_found": {"volume_db": -3.0, "pitch_jitter": 0.04},
 	&"day_start": {"volume_db": -3.0, "pitch_jitter": 0.0},
-	&"story_day": {"volume_db": 0.0, "pitch_jitter": 0.0},
+	&"story_day": {"volume_db": -17.0, "pitch_jitter": 0.0},
 	&"danger_warning": {"volume_db": -2.0, "pitch_jitter": 0.0},
 	# ---- endings
 	&"game_over": {"volume_db": 0.0, "pitch_jitter": 0.0},
