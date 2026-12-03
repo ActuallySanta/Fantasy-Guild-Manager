@@ -416,6 +416,8 @@ var tutorial: Control
 func _enter_tree() -> void:
 	# the Text size setting is needed now, before any text is laid out
 	text_size = HallSettings.load_settings().text_size
+	# phone-shaped canvas with black bars on wide (desktop) windows
+	HallWindowFit.init(get_window())
 	HallFontScale.init(get_window(), theme, HallSettings.text_size_factor(text_size))
 	if not get_tree().node_added.is_connected(HallFontScale.scale_authored_overrides):
 		get_tree().node_added.connect(HallFontScale.scale_authored_overrides)
