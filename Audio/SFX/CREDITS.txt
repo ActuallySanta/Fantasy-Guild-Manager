@@ -61,12 +61,9 @@ OpenGameArt (https://opengameart.org), CC0
   defeat.wav      <- defeat.wav, "Medieval: Defeat Theme" by RandomMind (first 8 s, faded out from 6 s)
                      https://opengameart.org/content/medieval-defeat-theme
   game_over.wav   <- the same Defeat Theme (first 4 s, faded out from 2.6 s)
-
-
-Wikimedia Commons, public domain
---------------------------------
-  day_start.wav   <- "Small rooster crowing" by alys (from pdsounds.org), cut to the single crow (2.35-4.6 s)
-                     https://commons.wikimedia.org/wiki/File:Small_rooster_crowing.ogg
+  day_start.wav   <- birds-isaiah658.ogg, "Ambient Bird Sounds" by isaiah658 (2.5 s from 15.2 s,
+                     faded in and out, peak -6 dBFS)
+                     https://opengameart.org/content/ambient-bird-sounds
 
 
 Made for this game (synthesized), CC0

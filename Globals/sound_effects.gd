@@ -82,7 +82,7 @@ const SOUNDS := {
 	&"hero_hurt": {"volume_db": -3.0, "pitch_jitter": 0.05},
 	&"hero_died": {"volume_db": 0.0, "pitch_jitter": 0.0},
 	&"item_found": {"volume_db": -3.0, "pitch_jitter": 0.04},
-	&"day_start": {"volume_db": -15.0, "pitch_jitter": 0.0},
+	&"day_start": {"volume_db": -3.0, "pitch_jitter": 0.0},
 	&"story_day": {"volume_db": 0.0, "pitch_jitter": 0.0},
 	&"danger_warning": {"volume_db": -2.0, "pitch_jitter": 0.0},
 	# ---- endings
@@ -108,6 +108,10 @@ var _tap_frame := -1
 var _action_sound_frame := -1
 ## Bumped by cancel_scheduled(); a play_after timer from an older batch is dropped.
 var _schedule_batch := 0
+## While true, every sound asked for is dropped (not queued), play_after
+## included. HallDebug.jump_to_day sets it for the days it passes through, so
+## a jump doesn't play every skipped dawn at once. Set it back to false after.
+var is_muted := false
 
 
 func _ready() -> void:
@@ -134,8 +138,11 @@ func play(sound_name: StringName) -> void:
 
 
 ## Play a sound `seconds` from now (to line up with an animation).
-## cancel_scheduled() drops every one still waiting.
+## cancel_scheduled() drops every one still waiting. Asked for while is_muted,
+## it's dropped now rather than played once the mute lifts.
 func play_after(sound_name: StringName, seconds: float) -> void:
+	if is_muted:
+		return
 	if seconds <= 0.0:
 		play(sound_name)
 		return
@@ -199,6 +206,8 @@ func _find_stream(base_name: String) -> AudioStream:
 func _play_now(sound_name: StringName) -> void:
 	if not SOUNDS.has(sound_name):
 		push_warning("Sfx: no sound named '%s' (see SOUNDS in sound_effects.gd)" % sound_name)
+		return
+	if is_muted:
 		return
 	var streams: Array = _streams.get(sound_name, [])
 	if streams.is_empty():

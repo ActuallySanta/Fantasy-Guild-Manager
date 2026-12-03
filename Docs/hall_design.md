@@ -340,7 +340,8 @@ sits next to "Save runs" above the warning, so it doesn't need a debug run eithe
 
 - **Time:** skip to the next day (training and healing still run; no quests, no report;
   blocked on the final battle day outside freeplay), or jump to day 10 / 50 (a skip
-  repeated, so For Hire and healing move on as usual).
+  repeated, so For Hire and healing move on as usual). A jump is silent until the day it
+  lands on (`Sfx.is_muted`), and a skip cuts off the last dawn's sound if it's still playing.
 - **Wallet:** gold and standing steps (`HallDebug.GOLD_STEPS`, `STANDING_STEPS`).
 - **Guild:** add a free hero (needs a free bed), add a random item to the Inventory, heal
   everyone (the dead come back if there's a bed), max every building, reset upgrades.

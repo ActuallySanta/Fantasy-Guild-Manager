@@ -14,6 +14,9 @@ const GOLD_STEPS := [100, 1000]
 const STANDING_STEPS := [5, -5]
 ## Days the "Jump to day" buttons skip ahead to: the Bone Drake and the final battle.
 const JUMP_DAYS := [HallMain.MILESTONE_DAY, HallMain.FINAL_DAY]
+## The sounds start_new_day plays at dawn (Sfx names). Skip day stops any
+## still playing before the next dawn starts.
+const DAWN_SOUNDS: Array[StringName] = [&"day_start", &"story_day"]
 
 
 ## True when the day can be skipped right now: not while the night is
@@ -35,6 +38,10 @@ static func can_skip_day(hall: HallMain) -> bool:
 static func skip_day(hall: HallMain) -> bool:
 	if not can_skip_day(hall):
 		return false
+	# tapping Skip day again before the last dawn finished: cut that one off
+	# rather than stack them
+	for dawn_sound in DAWN_SOUNDS:
+		Sfx.stop(dawn_sound)
 	GuildUpgrades.run_night()
 	hall.start_new_day()
 	return true
@@ -47,12 +54,23 @@ static func can_jump_to(hall: HallMain, day: int) -> bool:
 
 ## Skip day after day (skip_day, so healing, training and For Hire move on as
 ## they would) until `day`. Stops early if the run ends on the way.
+## Only the day it lands on is heard: the days passed on the way run with Sfx
+## muted, or every one of their dawns (and coin clinks) would play at once.
 ## hall: the main hall script. day: the day to land on.
 ## Returns how many days were skipped.
 static func jump_to_day(hall: HallMain, day: int) -> int:
 	var skipped := 0
-	while GameState.day < day and skip_day(hall):
+	while GameState.day < day:
+		var is_landing_day := GameState.day + 1 >= day
+		Sfx.is_muted = not is_landing_day
+		var did_skip := skip_day(hall)
+		Sfx.is_muted = false
+		if not did_skip:
+			break
 		skipped += 1
+		# the guild fell on a muted day: its Game Over still needs its sound
+		if not is_landing_day and not hall.run_over_stats.is_empty():
+			Sfx.play(&"game_over")
 	return skipped
 
 

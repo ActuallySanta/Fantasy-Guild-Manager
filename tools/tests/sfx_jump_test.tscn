@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c7sfxjmp0tsc1"]
+
+[ext_resource type="Script" uid="uid://b7sfxjmp0tgd1" path="res://tools/tests/sfx_jump_test.gd" id="1_sfxjump"]
+
+[node name="sfx_jump_test" type="Node"]
+script = ExtResource("1_sfxjump")

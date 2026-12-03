@@ -97,7 +97,7 @@ has its own sound, the tap is skipped, so one press never plays two sounds at on
 | `hero_hurt` | A letter's "Hurt" tag stamps in | Grunt or "oof" |
 | `hero_died` | A letter's "Died" tag stamps in (the letter shakes) | Solemn bell toll |
 | `item_found` | A letter's "Found" tag stamps in (gear found on the quest) | Sparkle or chest open |
-| `day_start` | A new day begins (dawn) | Rooster or morning bell |
+| `day_start` | A new day begins (dawn). Plays every day, so keep it soft | Quiet birdsong or a soft morning bell |
 | `story_day` | The dawn of a story day: the Bone Drake (day 10) and the final battle (day 50). Plays instead of `day_start` | Ominous horn or war drum |
 | `danger_warning` | The red "last hero standing" warning appears under the header | Alarm bell or tense sting |
 
