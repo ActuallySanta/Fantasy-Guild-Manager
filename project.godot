@@ -13,7 +13,7 @@ config_version=5
 config/name="Fantasy Guild Manager"
 run/main_scene="uid://dtw7iu2s1gibm"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="uid://57mnlixlmtnq"
 
 [autoload]
 
