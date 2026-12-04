@@ -11,12 +11,12 @@ tags: [script, autoload]
 # sound_effects.gd
 
 ## Purpose
-Autoload `Sfx`. Plays the game's sound effects from a drop-in folder: put a file named after a key of `SOUNDS` (for example `shop_buy.ogg`) in `res://Audio/SFX/` and it plays the next time the game starts. A missing file is silent. Numbered variants (`shop_buy_2.ogg` ... up to `MAX_VARIANTS`) are picked at random. Code plays by name: `Sfx.play(&"shop_buy")` or `Sfx.play_after(&"letter_success", 0.4)`. Every button press plays `ui_tap` on its own, unless the press also played a sound of its own. It's an autoload (not run state on `HallMain`) so a playing sound survives the scene reload that starts a new run. `Audio/SFX/README.md` lists the names and must be kept in step with `SOUNDS`.
+Autoload `Sfx`. Plays the game's sound effects from a drop-in folder: put a file named after a key of `SOUNDS` (for example `shop_buy.ogg`) anywhere under `res://Audio/SFX/` (subfolders included, e.g. `Items/`) and it plays the next time the game starts. A missing file is silent. Numbered variants (`shop_buy_2.ogg` ... up to `MAX_VARIANTS`) are picked at random. Code plays by name: `Sfx.play(&"shop_buy")` or `Sfx.play_after(&"letter_success", 0.4)`. Every button press plays `ui_tap` on its own, unless the press also played a sound of its own. It's an autoload (not run state on `HallMain`) so a playing sound survives the scene reload that starts a new run. `Audio/SFX/README.md` lists the names and must be kept in step with `SOUNDS`.
 
 ## State
 | Name | Kind | Meaning (units) |
 |---|---|---|
-| `SOUND_FOLDER` | const | `res://Audio/SFX/`. Files are found by name at startup, so they're loaded by `res://` path. |
+| `SOUND_FOLDER` | const | `res://Audio/SFX/`. It and its subfolders are searched at startup and files are found by name, so they're loaded by `res://` path. |
 | `EXTENSIONS` | const | File types looked for, in order: ogg, wav, mp3. |
 | `MAX_VARIANTS` | const | Highest numbered variant looked for (5). |
 | `VOICE_COUNT` | const | Players in the pool (12): how many sounds can play at once. The oldest is cut off when all are busy. |
@@ -99,26 +99,41 @@ True when at least one file was found for this sound.
 **Called by:** nothing found.
 
 ### _load_sounds
-`func _load_sounds() -> void` · `Globals/sound_effects.gd:174`
+`func _load_sounds() -> void` · `Globals/sound_effects.gd:183`
 
-For every name in `SOUNDS`, looks for the base file and the variants `name_2` to `name_MAX_VARIANTS` in `SOUND_FOLDER` and stores what it finds in `_streams`. It uses `ResourceLoader.exists`, which also finds imported files in an exported build where the folder only holds `.import` remaps.
+Indexes every sound file under `SOUND_FOLDER` (subfolders included) with `_index_sound_files`, then for every name in `SOUNDS` looks up the base file and the variants `name_2` to `name_MAX_VARIANTS` and stores what it finds in `_streams`.
 
 **Called by:** [[sound_effects#_ready]] (line 117).
 
-**Calls:** [[sound_effects#_find_stream]].
+**Calls:** [[sound_effects#_index_sound_files]], [[sound_effects#_find_stream]].
 
-### _find_stream
-`func _find_stream(base_name: String) -> AudioStream` · `Globals/sound_effects.gd:188`
+### _index_sound_files
+`func _index_sound_files(folder: String, files: Dictionary) -> Dictionary` · `Globals/sound_effects.gd:205`
 
-The first file named `base_name` with one of `EXTENSIONS`, or null.
+Walks `folder` and its subfolders and notes every file with one of `EXTENSIONS`. It uses `ResourceLoader.list_directory`, which also lists imported files in an exported build where the folders only hold `.import` remaps. When two folders hold a file of the same name, the first one found wins and a warning names both.
 
 | Name | Type | Meaning | Where callers get it |
 |---|---|---|---|
+| `folder` | `String` | `res://` folder path ending in `/` | `SOUND_FOLDER`, then each subfolder (recursion) |
+| `files` | `Dictionary` | The index being filled in: file name with extension → `res://` path | `{}` from `_load_sounds`, then passed down |
+
+**Returns:** `files`.
+
+**Called by:** [[sound_effects#_load_sounds]] (line 184), itself (subfolders).
+
+### _find_stream
+`func _find_stream(files: Dictionary, base_name: String) -> AudioStream` · `Globals/sound_effects.gd:220`
+
+The first file named `base_name` with one of `EXTENSIONS` (in that order of preference), or null.
+
+| Name | Type | Meaning | Where callers get it |
+|---|---|---|---|
+| `files` | `Dictionary` | File name → `res://` path | `_index_sound_files` |
 | `base_name` | `String` | File name without extension | the sound name or `"%s_%d"` variant name built in `_load_sounds` |
 
 **Returns:** `AudioStream` or null. `_load_sounds` skips nulls.
 
-**Called by:** [[sound_effects#_load_sounds]] (lines 162, 166).
+**Called by:** [[sound_effects#_load_sounds]] (lines 187, 191).
 
 ### _play_now
 `func _play_now(sound_name: StringName) -> void` · `Globals/sound_effects.gd:199`

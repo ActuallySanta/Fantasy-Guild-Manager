@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://nkh1y7x3iy0u"
+path="res://.godot/imported/coin_land_3.wav-3c488a0347572064f69b60a9e4621411.sample"
+
+[deps]
+
+source_file="res://Audio/SFX/Gold and Standing/coin_land_3.wav"
+dest_files=["res://.godot/imported/coin_land_3.wav-3c488a0347572064f69b60a9e4621411.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

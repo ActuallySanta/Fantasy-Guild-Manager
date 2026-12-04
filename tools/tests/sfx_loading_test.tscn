@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b7sfxload3test"]
+
+[ext_resource type="Script" path="res://tools/tests/sfx_loading_test.gd" id="1_sfx"]
+
+[node name="sfx_loading_test" type="Node"]
+script = ExtResource("1_sfx")

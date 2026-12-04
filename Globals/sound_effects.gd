@@ -1,8 +1,10 @@
 ## Sfx autoload: plays the game's sound effects.
 ##
-## Drop-in folder: put a sound file in SOUND_FOLDER (res://Audio/SFX/) named
-## after one of the names in SOUNDS (for example `shop_buy.ogg`) and it plays
-## the next time the game starts. A missing file is simply silent, so the game
+## Drop-in folder: put a sound file anywhere under SOUND_FOLDER
+## (res://Audio/SFX/, subfolders included, e.g. Audio/SFX/Items/) named after
+## one of the names in SOUNDS (for example `shop_buy.ogg`) and it plays the
+## next time the game starts. The subfolders are only for tidiness: a file is
+## found by its name, whichever folder it's in. A missing file is simply silent, so the game
 ## works with any number of the sounds in place. Audio/SFX/README.md lists
 ## every name and what it's for.
 ##   - Formats: .ogg, .wav or .mp3 (the first one found wins).
@@ -21,8 +23,9 @@
 ## reload that starts a new run, so a sound playing then isn't cut off.
 extends Node
 
-## The drop-in folder. Sound files are found by name at startup, so they're
-## loaded by res:// path (they have no uid until someone drops them in).
+## The drop-in folder. It and every subfolder in it are searched at startup,
+## and sound files are found by name, so they're loaded by res:// path (they
+## have no uid until someone drops them in).
 const SOUND_FOLDER := "res://Audio/SFX/"
 ## File types looked for, in order.
 const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3"]
@@ -175,27 +178,49 @@ func has_sound(sound_name: StringName) -> bool:
 
 # ============================================================ LOADING
 
-## Look for every name in SOUNDS (and its numbered variants) in SOUND_FOLDER.
-## ResourceLoader.exists also finds imported files in an exported build, where
-## the folder itself only holds .import remaps.
+## Look for every name in SOUNDS (and its numbered variants) anywhere under
+## SOUND_FOLDER.
 func _load_sounds() -> void:
+	var files := _index_sound_files(SOUND_FOLDER, {})
 	for sound_name in SOUNDS:
 		var found: Array[AudioStream] = []
-		var stream := _find_stream(String(sound_name))
+		var stream := _find_stream(files, String(sound_name))
 		if stream != null:
 			found.append(stream)
 		for variant in range(2, MAX_VARIANTS + 1):
-			var variant_stream := _find_stream("%s_%d" % [sound_name, variant])
+			var variant_stream := _find_stream(files, "%s_%d" % [sound_name, variant])
 			if variant_stream != null:
 				found.append(variant_stream)
 		_streams[sound_name] = found
 
 
-## The first file named `base_name` with one of EXTENSIONS, or null.
-func _find_stream(base_name: String) -> AudioStream:
+## Walk `folder` and its subfolders and note every sound file in it.
+## ResourceLoader.list_directory also lists imported files in an exported
+## build, where the folders themselves only hold .import remaps.
+## folder: a res:// folder path ending in "/".
+## files: the index being filled in (also returned), file name with extension
+##   (e.g. "shop_buy.ogg") -> its res:// path. When two folders hold a file of
+##   the same name, the first one found wins and a warning names both.
+## Returns: `files`.
+func _index_sound_files(folder: String, files: Dictionary) -> Dictionary:
+	for entry in ResourceLoader.list_directory(folder):
+		if entry.ends_with("/"):
+			_index_sound_files(folder + entry, files)
+		elif entry.get_extension() in EXTENSIONS:
+			if files.has(entry):
+				push_warning("Sfx: '%s' is in two folders; using %s, not %s" % [entry, files[entry], folder + entry])
+			else:
+				files[entry] = folder + entry
+	return files
+
+
+## The first file named `base_name` with one of EXTENSIONS (in that order of
+## preference), or null.
+## files: the index from _index_sound_files.
+func _find_stream(files: Dictionary, base_name: String) -> AudioStream:
 	for extension in EXTENSIONS:
-		var path := "%s%s.%s" % [SOUND_FOLDER, base_name, extension]
-		if ResourceLoader.exists(path):
+		var path: String = files.get("%s.%s" % [base_name, extension], "")
+		if path != "":
 			return load(path) as AudioStream
 	return null
 

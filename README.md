@@ -88,7 +88,7 @@ build.
 | `Data/` | The team credits shown in the credits roll. |
 | `Docs/` | [hall_design.md](Docs/hall_design.md): the UI's design and rules; `playtests/` holds the AI playtest reports; `vault/` is an Obsidian vault of code docs (every script, function and scene, plus system flow diagrams), kept current with `/docs-vault`. |
 | `tools/` | `playtest/`: the shell scripts and tests behind the AI playtesters (`/playtest`). `docs/`: `index_functions.py`, the function and scene index behind `Docs/vault`. |
-| `Audio/` | Sound effects (drop-in folder; see its README). |
+| `Audio/` | Sound effects in `SFX/` (drop-in folder; see its README) and background ambience in `Ambience/`. |
 | `Builds/` | Committed desktop builds from earlier iterations. |
 
 [CLAUDE.md](CLAUDE.md) has more detail on the architecture and code conventions.

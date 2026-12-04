@@ -1,14 +1,18 @@
 # Sound effects (drop-in folder)
 
 Drop a sound file into this folder, named exactly as in the tables below, and
-the game plays it the next time it starts. Missing files are just silent, so
+the game plays it the next time it starts. The files are grouped in subfolders
+that match the tables (`Interface/`, `Quests/`, `Guild/`, `Items/`, `Upgrades/`,
+`Gold and Standing/`, `Night/`, `Endings/`, `Tutorial/`). The game searches every
+subfolder and finds a sound by its file name, so a file in the "wrong" folder
+still plays; keep each name in one folder only. Missing files are just silent, so
 add them one at a time in any order. The code side is `Globals/sound_effects.gd`
 (the `Sfx` autoload).
 
 **How to add a sound**
 
 1. Name the file after the sound, e.g. `shop_buy.ogg`. Lowercase, underscores, no spaces.
-2. Put it in this folder (`Audio/SFX/`). With the Godot editor open, it imports on its own.
+2. Put it in its group's subfolder (for example `Audio/SFX/Items/` for `shop_buy`). With the Godot editor open, it imports on its own.
    Without the editor open, open it once before running so the file gets imported.
 3. Commit the sound **and** the `.import` file Godot makes next to it.
 
@@ -120,4 +124,4 @@ has its own sound, the tap is skipped, so one press never plays two sounds at on
 1. Add its name to `SOUNDS` in `Globals/sound_effects.gd`, with a volume and pitch jitter.
 2. Call `Sfx.play(&"its_name")` where it should play, or `Sfx.play_after(&"its_name", seconds)`
    to line it up with an animation.
-3. Add a row to the table above.
+3. Add a row to the table above, and put its files in that table's subfolder.

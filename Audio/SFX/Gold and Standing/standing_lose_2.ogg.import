@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://uwq2p65d446m"
+path="res://.godot/imported/standing_lose_2.ogg-7e252e9be2e3344529e4694071c2cea3.oggvorbisstr"
+
+[deps]
+
+source_file="res://Audio/SFX/Gold and Standing/standing_lose_2.ogg"
+dest_files=["res://.godot/imported/standing_lose_2.ogg-7e252e9be2e3344529e4694071c2cea3.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
