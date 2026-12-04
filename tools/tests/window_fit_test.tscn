@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c8twinfit0phn"]
+
+[ext_resource type="Script" uid="uid://cq1job84nrjpl" path="res://tools/tests/window_fit_test.gd" id="1_fit"]
+
+[node name="window_fit_test" type="Node"]
+script = ExtResource("1_fit")
