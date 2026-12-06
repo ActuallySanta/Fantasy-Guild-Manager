@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/DemonKing'sTheme.ogg-02e9259d362403d93e44a788
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

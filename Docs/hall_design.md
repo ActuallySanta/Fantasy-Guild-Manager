@@ -328,6 +328,19 @@ The rest is split between Common, Uncommon and Rare (`LOW_TIER_WEIGHTS`, 35 : 25
 quest's rank shifts that split toward Rare but doesn't change the Legendary or Mythic odds.
 Named gear never rolls. Tuning is at the top of `standard_item.gd`.
 
+## Music and ambience
+
+The `Music` autoload (`Globals/music.tscn`) plays a song and the hall's background
+ambience while the player plans the day. Both fade out when End Day is pressed (with
+`night_fall`), stay silent through the quest travel screen, the Day Report, boss crawl and
+credits, and fade back in when **New Day** starts the next day (`HallMain.start_new_day`).
+They pause rather than stop, so an ordinary day picks the song up where it left off. On a
+boss day (`HallRules.BOSS_DAYS`: 10, 20, 30, 40, 50) the Demon King's theme plays instead,
+from the top. A run that reopens mid-night stays quiet until the next day, and Game Over
+fades them out. The songs (`planning_song`, `boss_song`), the ambience (the `Ambience`
+player's stream), the fade times and each player's volume are set in the Inspector on
+`music.tscn`; the song plays on the `Music` bus and the ambience on the `Ambience` bus.
+
 ## Debug tools
 
 Menu > **Debug tools** (shown while `GuildUpgrades.SHOW_DEBUG_BUTTONS` is on) holds
@@ -341,7 +354,8 @@ sits next to "Save runs" above the warning, so it doesn't need a debug run eithe
 - **Time:** skip to the next day (training and healing still run; no quests, no report;
   blocked on the final battle day outside freeplay), or jump to day 10 / 50 (a skip
   repeated, so For Hire and healing move on as usual). A jump is silent until the day it
-  lands on (`Sfx.is_muted`), and a skip cuts off the last dawn's sound if it's still playing.
+  lands on (`Sfx.is_muted`, which holds back the music and ambience too, so only the
+  landing day picks the song), and a skip cuts off the last dawn's sound if it's still playing.
 - **Wallet:** gold and standing steps (`HallDebug.GOLD_STEPS`, `STANDING_STEPS`).
 - **Guild:** add a free hero (needs a free bed), add a random item to the Inventory, heal
   everyone (the dead come back if there's a bed), max every building, reset upgrades.
