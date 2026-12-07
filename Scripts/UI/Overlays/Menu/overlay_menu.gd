@@ -1,6 +1,6 @@
 ## Menu (header button): how to play, last night's report, Accessibility (text
 ## size, colorblind filter, reduced motion: overlay_accessibility.gd), the
-## Volume slider for sound effects (Sfx.set_volume, saved in HallSettings), Backup
+## Volume slider for sounds and music (Sfx.set_volume, saved in HallSettings), Backup
 ## save (keep a copy of the run outside the browser: overlay_backup.gd), Debug
 ## tools (cheats for testing, only when GuildUpgrades.SHOW_DEBUG_BUTTONS:
 ## overlay_debug.gd), and Abandon run (two taps: the first asks, the second
@@ -22,7 +22,7 @@ const BUTTON_DEBUG := "Debug tools"
 const BUTTON_CLOSE := "Close"
 const BUTTON_ABANDON := "Abandon run"
 const BUTTON_ABANDON_CONFIRM := "Tap again to abandon this guild"
-const LABEL_SFX_VOLUME := "Volume: %d%%"
+const LABEL_VOLUME := "Volume: %d%%"
 
 # ---- NODES
 @onready var _dim: Control = %Dim
@@ -67,7 +67,7 @@ func setup(main: HallMain) -> void:
 	_abandon_button.pressed.connect(_on_abandon_pressed)
 	_dim.gui_input.connect(_on_dim_input)
 	# The volume is a device setting, not run state, so the slider talks to
-	# the Sfx autoload (which owns the SFX bus) rather than to hall.
+	# the Sfx autoload (which sets the Master bus) rather than to hall.
 	_sfx_slider.value = Sfx.volume
 	_sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	_sfx_slider.drag_started.connect(func() -> void: _is_sfx_dragging = true)
@@ -94,7 +94,7 @@ func refresh() -> void:
 	_debug_button.visible = GuildUpgrades.SHOW_DEBUG_BUTTONS
 	_abandon_button.text = BUTTON_ABANDON_CONFIRM if _is_abandon_armed else BUTTON_ABANDON
 	_sfx_slider.set_value_no_signal(Sfx.volume)
-	_sfx_label.text = LABEL_SFX_VOLUME % roundi(Sfx.volume * 100.0)
+	_sfx_label.text = LABEL_VOLUME % roundi(Sfx.volume * 100.0)
 
 
 ## The Volume slider moved: apply the new volume right away. A tap on
@@ -102,7 +102,7 @@ func refresh() -> void:
 ## level: the slider's value, 0.0 to 1.0.
 func _on_sfx_volume_changed(level: float) -> void:
 	Sfx.set_volume(level)
-	_sfx_label.text = LABEL_SFX_VOLUME % roundi(Sfx.volume * 100.0)
+	_sfx_label.text = LABEL_VOLUME % roundi(Sfx.volume * 100.0)
 	if not _is_sfx_dragging:
 		_save_sfx_volume()
 
@@ -115,7 +115,7 @@ func _on_sfx_drag_ended(_value_changed: bool) -> void:
 
 ## Save the current volume and play a tap so the player hears how loud it is.
 func _save_sfx_volume() -> void:
-	HallSettings.save_value(HallSettings.KEY_SFX_VOLUME, Sfx.volume, HallSettings.SECTION_AUDIO)
+	HallSettings.save_value(HallSettings.KEY_VOLUME, Sfx.volume, HallSettings.SECTION_AUDIO)
 	Sfx.play(Sfx.TAP_SOUND)
 
 
