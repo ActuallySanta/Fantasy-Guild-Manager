@@ -1,5 +1,5 @@
-## Hall settings: the player's accessibility choices, the sound effects
-## volume (applied by the Sfx autoload) and the dev save toggle,
+## Hall settings: the player's accessibility choices, the overall volume
+## (applied by the Sfx autoload) and the dev save toggle,
 ## saved to disk. No state: hall_main.gd keeps the current values
 ## (color_filter, reduce_motion, text_size, is_save_enabled) and calls in here to load
 ## them at start-up and to save each change.
@@ -38,11 +38,11 @@ const KEY_SAVE_ENABLED := "save_enabled"
 const DEFAULT_SAVE_ENABLED := false
 ## Section for sound settings (the Menu's Volume slider).
 const SECTION_AUDIO := "audio"
-## Key (in SECTION_AUDIO): the sound effects volume, from 0.0 (silent) to 1.0
-## (full, as tuned in Sfx.SOUNDS). The Sfx autoload loads and applies it.
-const KEY_SFX_VOLUME := "sfx_volume"
-## Sound effects volume a fresh install starts on (0.0 to 1.0): full.
-const DEFAULT_SFX_VOLUME := 1.0
+## Key (in SECTION_AUDIO): the overall volume of sounds and music, from 0.0
+## (silent) to 1.0 (full, as tuned). The Sfx autoload loads and applies it.
+const KEY_VOLUME := "volume"
+## Volume a fresh install starts on (0.0 to 1.0): full.
+const DEFAULT_VOLUME := 1.0
 
 
 # ============================================================ LOAD AND SAVE
@@ -50,14 +50,14 @@ const DEFAULT_SFX_VOLUME := 1.0
 ## The saved settings, or the defaults when nothing is saved yet.
 ## Returns {color_filter: int (clamped into COLOR_FILTERS), reduce_motion: bool,
 ## text_size: int (clamped into TEXT_SIZES), save_enabled: bool,
-## sfx_volume: float (0.0 to 1.0)}.
+## volume: float (0.0 to 1.0)}.
 static func load_settings() -> Dictionary:
 	var settings := {
 		"color_filter": 0,
 		"reduce_motion": false,
 		"text_size": DEFAULT_TEXT_SIZE,
 		"save_enabled": DEFAULT_SAVE_ENABLED,
-		"sfx_volume": DEFAULT_SFX_VOLUME,
+		"volume": DEFAULT_VOLUME,
 	}
 	var config := ConfigFile.new()
 	if config.load(PATH) == OK:
@@ -65,13 +65,13 @@ static func load_settings() -> Dictionary:
 		settings.reduce_motion = bool(config.get_value(SECTION, KEY_REDUCE_MOTION, false))
 		settings.text_size = clamp_text_size(int(config.get_value(SECTION, KEY_TEXT_SIZE, DEFAULT_TEXT_SIZE)))
 		settings.save_enabled = bool(config.get_value(SECTION_DEV, KEY_SAVE_ENABLED, DEFAULT_SAVE_ENABLED))
-		settings.sfx_volume = clampf(float(config.get_value(SECTION_AUDIO, KEY_SFX_VOLUME, DEFAULT_SFX_VOLUME)), 0.0, 1.0)
+		settings.volume = clampf(float(config.get_value(SECTION_AUDIO, KEY_VOLUME, DEFAULT_VOLUME)), 0.0, 1.0)
 	return settings
 
 
 ## Save one setting, keeping the rest of the file.
 ## key: a KEY_* constant. section: SECTION (default), SECTION_DEV for
-## KEY_SAVE_ENABLED, or SECTION_AUDIO for KEY_SFX_VOLUME.
+## KEY_SAVE_ENABLED, or SECTION_AUDIO for KEY_VOLUME.
 static func save_value(key: String, value: Variant, section := SECTION) -> void:
 	var config := ConfigFile.new()
 	config.load(PATH)
