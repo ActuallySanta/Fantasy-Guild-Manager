@@ -24,7 +24,8 @@ add them one at a time in any order. The code side is `Globals/sound_effects.gd`
   when variants exist.
 - **Volume:** each sound has a volume and a little random pitch set in `SOUNDS`
   at the top of `sound_effects.gd`. Change the numbers there rather than
-  re-exporting the file.
+  re-exporting the file. Every sound plays on the `SFX` audio bus, which the
+  player turns up or down with the Volume slider in the Menu.
 - **Length:** keep UI sounds short (under 0.3 s). The bigger moments, like
   `night_fall`, `day_start`, `victory`, `defeat` and `game_over`, can run 1 to 4 s.
 - **Licensing:** keep a note of where each sound came from and its license

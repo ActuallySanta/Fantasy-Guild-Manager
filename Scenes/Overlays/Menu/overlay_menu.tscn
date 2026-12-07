@@ -3,6 +3,41 @@
 [ext_resource type="Script" uid="uid://g02vne3w8yqq" path="res://Scripts/UI/Overlays/Menu/overlay_menu.gd" id="1_3yvdq"]
 [ext_resource type="StyleBox" uid="uid://do4q37xbfx05p" path="res://Themes/Styles/dim.tres" id="2_kkstj"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.9372549, 0.9137255, 0.8666667, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6117647, 0.54509807, 0.4392157, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.72156864, 0.5686275, 0.22745098, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Gradient" id="Gradient_knob"]
+offsets = PackedFloat32Array(0, 0.72, 0.74, 0.92, 0.94)
+colors = PackedColorArray(0.92941177, 0.8901961, 0.79607844, 1, 0.92941177, 0.8901961, 0.79607844, 1, 0.20392157, 0.16078432, 0.1254902, 1, 0.20392157, 0.16078432, 0.1254902, 1, 0.20392157, 0.16078432, 0.1254902, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_knob"]
+gradient = SubResource("Gradient_knob")
+width = 44
+height = 44
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="OverlayMenu" type="Control" unique_id=1444146504]
 layout_mode = 3
 anchors_preset = 0
@@ -63,6 +98,31 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 28
 text = "AccessibilityButton"
+
+[node name="SfxRow" type="VBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SfxLabel" type="Label" parent="Center/Sheet/Col/SfxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SfxLabel"
+horizontal_alignment = 1
+
+[node name="SfxSlider" type="HSlider" parent="Center/Sheet/Col/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_icons/grabber = SubResource("GradientTexture2D_knob")
+theme_override_icons/grabber_highlight = SubResource("GradientTexture2D_knob")
+theme_override_styles/slider = SubResource("StyleBoxFlat_track")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_fill")
+max_value = 1.0
+step = 0.05
+value = 1.0
 
 [node name="BackupButton" type="Button" parent="Center/Sheet/Col"]
 unique_name_in_owner = true

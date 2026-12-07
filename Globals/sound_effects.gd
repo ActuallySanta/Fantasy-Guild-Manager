@@ -18,6 +18,10 @@
 ## a sound of its own (Buy plays "shop_buy", not "ui_tap" as well). See
 ## _on_any_press.
 ##
+## Volume: every sound plays on the SFX bus (default_bus_layout.tres), and
+## set_volume() turns that whole bus up or down: the Menu's Volume
+## slider. The level is saved in HallSettings and loaded in _ready.
+##
 ## Why an autoload (and not run state on HallMain): sounds aren't part of the
 ## run. The players have to live on a node, and this one survives the scene
 ## reload that starts a new run, so a sound playing then isn't cut off.
@@ -34,8 +38,9 @@ const MAX_VARIANTS := 5
 ## How many sounds can play at once (players in the pool). The oldest one is
 ## cut off when they're all busy.
 const VOICE_COUNT := 12
-## The audio bus every sound plays on.
-const BUS := &"Master"
+## The audio bus every sound plays on (its volume is the player's Sound
+## effects setting; see set_volume).
+const BUS := &"SFX"
 
 ## The sound every pressed button / tappable card plays unless its action
 ## played a sound of its own in the same frame.
@@ -115,6 +120,9 @@ var _schedule_batch := 0
 ## included. HallDebug.jump_to_day sets it for the days it passes through, so
 ## a jump doesn't play every skipped dawn at once. Set it back to false after.
 var is_muted := false
+## The player's sound effects volume, from 0.0 (silent) to 1.0 (full). Change
+## it with set_volume(), which applies it to BUS.
+var volume := HallSettings.DEFAULT_SFX_VOLUME
 
 
 func _ready() -> void:
@@ -127,6 +135,7 @@ func _ready() -> void:
 		_voices.append(voice)
 		_voice_sounds.append(&"")
 	_load_sounds()
+	set_volume(HallSettings.load_settings().sfx_volume)
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -169,6 +178,20 @@ func stop(sound_name: StringName) -> void:
 		var voice := _voices[voice_index]
 		if voice.playing and _voice_sounds[voice_index] == sound_name:
 			voice.stop()
+
+
+## Set the sound effects volume and apply it to BUS right away. It isn't
+## saved here: the caller saves it (HallSettings.save_value) when the player
+## lets go, so a slider drag doesn't write the file every step.
+## level: 0.0 (silent; the bus is muted) to 1.0 (full); clamped into that range.
+func set_volume(level: float) -> void:
+	volume = clampf(level, 0.0, 1.0)
+	var bus_index := AudioServer.get_bus_index(BUS)
+	if bus_index < 0:
+		push_warning("Sfx: no audio bus named '%s' (see default_bus_layout.tres)" % BUS)
+		return
+	AudioServer.set_bus_mute(bus_index, volume <= 0.0)
+	AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(volume, 0.0001)))
 
 
 ## True when at least one file was found for this sound.
