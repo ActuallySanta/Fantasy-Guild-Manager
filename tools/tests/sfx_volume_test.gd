@@ -1,15 +1,18 @@
 extends TestCase
-## Test: the Sound effects volume. Sfx plays on the SFX bus, set_volume turns
-## that bus up and down (muting it at 0), and the Menu scene has the slider.
+## Test: the Volume setting. Sfx plays on the SFX bus, set_volume turns the
+## Master bus (sounds and music) up and down, muting it at 0, and the Menu
+## scene has the slider.
 ## Doesn't save anything: user://settings.cfg is shared with the real game.
 ## Scene: tools/tests/sfx_volume_test.tscn
 
 
 func _ready() -> void:
-	var bus_index := AudioServer.get_bus_index(Sfx.BUS)
-	check(bus_index >= 0, "the SFX bus exists in default_bus_layout.tres")
+	check(AudioServer.get_bus_index(Sfx.BUS) >= 0, "the SFX bus exists in default_bus_layout.tres")
+	for bus_name in [Sfx.BUS, &"Music", &"Ambience"]:
+		check(AudioServer.get_bus_send(AudioServer.get_bus_index(bus_name)) == &"Master", "%s feeds into Master" % bus_name)
+	var bus_index := AudioServer.get_bus_index(Sfx.VOLUME_BUS)
+	check(Sfx.VOLUME_BUS == &"Master", "the volume sets the Master bus")
 	check(Sfx._voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.bus == Sfx.BUS), "every voice plays on the SFX bus")
-	check(AudioServer.get_bus_send(bus_index) == &"Master", "the SFX bus sends to Master")
 
 	var saved_volume := Sfx.volume
 	Sfx.set_volume(0.5)
