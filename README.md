@@ -92,3 +92,4 @@ build.
 | `Builds/` | Committed desktop builds from earlier iterations. |
 
 [CLAUDE.md](CLAUDE.md) has more detail on the architecture and code conventions.
+[CONTRIBUTORS.md](CONTRIBUTORS.md) lists who on the team made what.
