@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://c8mq2fgl1musc"]
+
+[ext_resource type="Script" uid="uid://cj7slda47swpi" path="res://Globals/music.gd" id="1_music"]
+[ext_resource type="AudioStream" uid="uid://svfg843bacmc" path="res://Audio/Music/Guildmaster'sTheme.ogg" id="2_guild"]
+[ext_resource type="AudioStream" uid="uid://bric03snemoc3" path="res://Audio/Music/DemonKing'sTheme.ogg" id="3_demon"]
+[ext_resource type="AudioStream" uid="uid://dqfmtikm1gilt" path="res://Audio/Ambience/background_ambience.wav" id="4_amb"]
+
+[node name="Music" type="Node"]
+script = ExtResource("1_music")
+planning_song = ExtResource("2_guild")
+boss_song = ExtResource("3_demon")
+
+[node name="Song" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("4_amb")
+bus = &"Ambience"

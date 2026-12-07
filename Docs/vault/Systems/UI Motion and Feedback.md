@@ -142,7 +142,7 @@ flowchart TD
 - A tween lives on the node it animates, so a refresh that rebuilds a row kills it. Motion that must survive (coins, floating numbers, stamps, the dusk wash) is built on `hall.fx_layer`; one-shot hints from an action to the rebuilt rows travel in `hall.pending_fx`, which every refresh clears.
 - The counters stay still between End Day and dawn ([[hall_header#hold_counters]], [[hall_header#land_earnings]]); a hold that is never released would leave them frozen.
 - `Sfx.play` marks the frame so the press's `ui_tap` is dropped; `Sfx.play_after` (used for reveal timing) does not mark it. [[sound_effects#cancel_scheduled]] drops delayed sounds when the player skips ahead ([[hall_main#close_report]], [[hall_main#start_new_day]]).
-- Missing sound files are silent: a name in `SOUNDS` without a file in `Audio/SFX/` plays nothing.
+- Missing sound files are silent: a name in `SOUNDS` without a file under `Audio/SFX/` plays nothing.
 - Text size is applied in [[hall_main#_enter_tree]] (before the children exist); `HallFontScale` keeps its state in static vars, so it survives the scene reload of a new run. Fonts scale, layout doesn't, so the screen factor is capped.
 - Boxes sized from text (the standing shield) are resized in [[hall_header#refresh]], not in `setup`, so a Text size change follows.
 - A Control can cap its own growth with the `font_max_factor` meta ([[hall_font_scale#set_size]]).

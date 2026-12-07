@@ -489,6 +489,9 @@ func _ready() -> void:
 		_add_starting_hero()
 		_generate_quests()
 	refresh()
+	# a run resumed mid-night (report, boss crawl or credits showing) stays quiet
+	if shown_report.is_empty() and shown_boss_crawl.is_empty() and shown_credits.is_empty():
+		_start_day_music()
 	# web: watch for a newer deploy turning up while the game is open
 	HallWebUpdate.watch(self)
 	# a playtest scenario can start already stuck. Deferred: the scenario
@@ -1547,6 +1550,7 @@ func end_day() -> void:
 		return
 	is_night_falling = true
 	Sfx.play(&"night_fall")
+	Music.stop_planning()
 	_header.hold_counters()
 	# training and healing happen first, so nobody heals the night they're hurt
 	var gold_before_night: int = GameState.gold
@@ -1696,6 +1700,7 @@ func start_new_day() -> void:
 	GameState.start_new_day()
 	# the Day Report's reveal may still have sounds waiting (the player skipped ahead)
 	Sfx.cancel_scheduled()
+	_start_day_music()
 	if GameState.day == MILESTONE_DAY:
 		show_toast(TOAST_MILESTONE_DAY % GameState.day)
 		Sfx.play(&"story_day")
@@ -1713,6 +1718,11 @@ func start_new_day() -> void:
 	_check_run_over()
 
 
+## Fade the planning music and ambience in for today (the boss theme on a boss day).
+func _start_day_music() -> void:
+	Music.start_planning(HallRules.is_boss_day(GameState.day))
+
+
 ## If the guild is stuck (is_run_over), freeze the ledger's numbers and open
 ## the Game Over overlay. Pip stops coaching: there's nothing left to teach.
 func _check_run_over() -> void:
@@ -1720,6 +1730,7 @@ func _check_run_over() -> void:
 	if not run_over_stats.is_empty() or not shown_credits.is_empty() or not is_run_over():
 		return
 	run_over_stats = build_run_over_stats()
+	Music.stop_planning()
 	is_end_check_open = false
 	is_menu_open = false
 	is_welcome_open = false

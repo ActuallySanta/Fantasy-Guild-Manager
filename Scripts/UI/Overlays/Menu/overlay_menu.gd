@@ -1,5 +1,6 @@
 ## Menu (header button): how to play, last night's report, Accessibility (text
-## size, colorblind filter, reduced motion: overlay_accessibility.gd), Backup
+## size, colorblind filter, reduced motion: overlay_accessibility.gd), the
+## Volume slider for sound effects (Sfx.set_volume, saved in HallSettings), Backup
 ## save (keep a copy of the run outside the browser: overlay_backup.gd), Debug
 ## tools (cheats for testing, only when GuildUpgrades.SHOW_DEBUG_BUTTONS:
 ## overlay_debug.gd), and Abandon run (two taps: the first asks, the second
@@ -21,6 +22,7 @@ const BUTTON_DEBUG := "Debug tools"
 const BUTTON_CLOSE := "Close"
 const BUTTON_ABANDON := "Abandon run"
 const BUTTON_ABANDON_CONFIRM := "Tap again to abandon this guild"
+const LABEL_SFX_VOLUME := "Volume: %d%%"
 
 # ---- NODES
 @onready var _dim: Control = %Dim
@@ -31,6 +33,8 @@ const BUTTON_ABANDON_CONFIRM := "Tap again to abandon this guild"
 @onready var _debug_button: Button = %DebugButton
 @onready var _abandon_button: Button = %AbandonButton
 @onready var _close_button: Button = %CloseButton
+@onready var _sfx_label: Label = %SfxLabel
+@onready var _sfx_slider: HSlider = %SfxSlider
 
 ## The main hall script (state + actions), set in setup().
 var hall: HallMain
@@ -39,6 +43,8 @@ var hall: HallMain
 var _build_label: Label
 ## Abandon run was tapped once: the next tap really abandons. Cleared when the menu closes.
 var _is_abandon_armed := false
+## The Volume slider is being dragged: its value isn't saved until it's let go.
+var _is_sfx_dragging := false
 
 
 func setup(main: HallMain) -> void:
@@ -60,6 +66,13 @@ func setup(main: HallMain) -> void:
 	_close_button.pressed.connect(hall.close_menu)
 	_abandon_button.pressed.connect(_on_abandon_pressed)
 	_dim.gui_input.connect(_on_dim_input)
+	# The volume is a device setting, not run state, so the slider talks to
+	# the Sfx autoload (which owns the SFX bus) rather than to hall.
+	_sfx_slider.value = Sfx.volume
+	_sfx_slider.value_changed.connect(_on_sfx_volume_changed)
+	_sfx_slider.drag_started.connect(func() -> void: _is_sfx_dragging = true)
+	_sfx_slider.drag_ended.connect(_on_sfx_drag_ended)
+	HallFontScale.set_size(_sfx_label, "font_size", 28)
 	# closing the menu takes back a half-made Abandon
 	visibility_changed.connect(func() -> void: _is_abandon_armed = false)
 
@@ -80,6 +93,30 @@ func refresh() -> void:
 	_report_button.disabled = hall.previous_report.is_empty()
 	_debug_button.visible = GuildUpgrades.SHOW_DEBUG_BUTTONS
 	_abandon_button.text = BUTTON_ABANDON_CONFIRM if _is_abandon_armed else BUTTON_ABANDON
+	_sfx_slider.set_value_no_signal(Sfx.volume)
+	_sfx_label.text = LABEL_SFX_VOLUME % roundi(Sfx.volume * 100.0)
+
+
+## The Volume slider moved: apply the new volume right away. A tap on
+## the track (no drag) is saved and previewed now; a drag waits for its end.
+## level: the slider's value, 0.0 to 1.0.
+func _on_sfx_volume_changed(level: float) -> void:
+	Sfx.set_volume(level)
+	_sfx_label.text = LABEL_SFX_VOLUME % roundi(Sfx.volume * 100.0)
+	if not _is_sfx_dragging:
+		_save_sfx_volume()
+
+
+## The slider was let go: save the volume and play a tap at the new level.
+func _on_sfx_drag_ended(_value_changed: bool) -> void:
+	_is_sfx_dragging = false
+	_save_sfx_volume()
+
+
+## Save the current volume and play a tap so the player hears how loud it is.
+func _save_sfx_volume() -> void:
+	HallSettings.save_value(HallSettings.KEY_SFX_VOLUME, Sfx.volume, HallSettings.SECTION_AUDIO)
+	Sfx.play(Sfx.TAP_SOUND)
 
 
 ## Abandon run: the first tap asks (the button reads BUTTON_ABANDON_CONFIRM),

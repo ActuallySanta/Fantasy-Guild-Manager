@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dh26it2rdp4my"
+path="res://.godot/imported/standing_land_2.ogg-d4c7d985594e58a3ac411d3ec0f3c742.oggvorbisstr"
+
+[deps]
+
+source_file="res://Audio/SFX/Gold and Standing/standing_land_2.ogg"
+dest_files=["res://.godot/imported/standing_land_2.ogg-d4c7d985594e58a3ac411d3ec0f3c742.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
