@@ -1,9 +1,11 @@
 Sound effect credits
 ====================
 
-Every sound here is CC0 (public domain dedication) or public domain, so none
-of them legally require credit. Credit is still given below, since the authors
-ask for it and it's good manners. Keep this file in step when you swap a sound.
+Most sounds here are CC0 (public domain dedication) or public domain, so they
+don't legally require credit. Credit is still given below, since the authors
+ask for it and it's good manners. The Freesound section has some that DO
+require credit (Attribution 4.0 and Sampling+), so keep those entries. Keep
+this file in step when you swap a sound.
 
 Format: game file  <-  source file  (changes made)
 
@@ -64,6 +66,20 @@ OpenGameArt (https://opengameart.org), CC0
   day_start.wav   <- birds-isaiah658.ogg, "Ambient Bird Sounds" by isaiah658 (2.5 s from 15.2 s,
                      faded in and out, peak -6 dBFS)
                      https://opengameart.org/content/ambient-bird-sounds
+
+
+Freesound (https://freesound.org)
+---------------------------------
+  "Saltwells Nature Reserve (walking on gravel 03).wav" by AmbientSoundscapes
+      https://freesound.org/s/33522/    License: Sampling+
+  "Walking on leaves.wav" by dibko
+      https://freesound.org/s/567831/   License: Attribution 4.0
+  "Walking Through Creek in Canyon.wav" by CVLTIV8R
+      https://freesound.org/s/803676/   License: Creative Commons 0
+  "SummerFieldHikeAugust2011.wav" by kvgarlic
+      https://freesound.org/s/180749/   License: Creative Commons 0
+  "Ambience - Riverland oub by river, noisy bird some seagulls.wav" by dnlburnett
+      https://freesound.org/s/335714/   License: Attribution 4.0
 
 
 Made for this game (synthesized), CC0
