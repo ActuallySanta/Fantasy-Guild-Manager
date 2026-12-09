@@ -14,11 +14,12 @@ tags: [script, resource]
 `PassiveItem`: an item that adds a flat bonus to one hero stat while worn. This is the only concrete item type the game creates. The shop ([[item_shop#_make_item]]), quest loot ([[quest_resource#_find_equipment]], [[quest_resource#_roll_reward_items]]), the debug tools and the save loader all construct it. The bonus is applied through the wearer's temp stats ([[character_resource#add_passive_item_stats]]), never to `stats`. Base class: [[standard_item]].
 
 ## State
-| Name | Kind | Meaning (units) |
-|---|---|---|
-| `affected_stat` | export var (`GuildCharacter.StatType`) | The stat it raises. Random in `_init`. |
-| `stat_amount` | export var (int) | Points added. From `stat_addition_table[rarity]`. |
-| `stat_addition_table` | var (`Dictionary[Rarity, int]`) | Points by rarity: Common 2, Uncommon 4, Rare 6, Legendary 8, Mythic 10, Named 12. |
+| Name                  | Kind                                   | Meaning (units)                                                                   |
+| --------------------- | -------------------------------------- | --------------------------------------------------------------------------------- |
+| `affected_stat`       | export var (`GuildCharacter.StatType`) | The stat it raises. Random in `_init`.                                            |
+| `stat_amount`         | export var (int)                       | Points added. From `stat_addition_table[rarity]`.                                 |
+| `stat_addition_table` | var (`Dictionary[Rarity, int]`)        | Points by rarity: Common 2, Uncommon 4, Rare 6, Legendary 8, Mythic 10, Named 12. |
+|                       |                                        |                                                                                   |
 
 ## Functions
 
